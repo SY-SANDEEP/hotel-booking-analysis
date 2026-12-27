@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Why do hotel bookings get cancelled?</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#172033;--a:#0f8b8d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121826;--card:#1c2436;--ink:#e8ecf4;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px}
+h1{border-left:8px solid var(--a);padding-left:14px;line-height:1.2}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.k{display:flex;flex-wrap:wrap;gap:32px;margin:24px 0}.k b{display:block;font-size:2rem;color:var(--a)}
+section{background:var(--card);padding:16px;border-radius:8px;min-width:0}h2{font-size:1rem}
+</style></head><body><main><h1>Why do hotel bookings get cancelled?</h1><p>Booking data for a city hotel and a resort hotel, arrivals July 2015 to August 2017 (TidyTuesday). Revenue is estimated as daily rate times nights.</p>
+<div class="k" id="k"></div><div class="g" id="g"></div>
+<h2>Recommendations</h2><ul><li>Ask for a deposit or reconfirmation on bookings made far in advance.</li><li>Review cancellation terms for high-risk segments, especially groups.</li><li>Plan pricing and staffing around the monthly rate pattern.</li></ul></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="data.js"></script><script>
+for (const [n,v] of Object.entries(DATA.kpis[0]))
+  k.innerHTML += `<div><b>${v.toLocaleString()}</b>${n}</div>`;
+Chart.defaults.color = getComputedStyle(document.body).color;
+for (const [key,title,type] of [['lead','Cancellation % by lead time','bar'],['segment','Cancellation % by market segment','bar'],['hotel','Cancellation % by hotel','bar'],['adr','Average daily rate by month, 1 = January','line']]) {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${title}</h2><canvas></canvas>`; g.append(s);
+  new Chart(s.querySelector('canvas'), {type,
+    data:{labels:DATA[key].map(r=>r.label), datasets:[{data:DATA[key].map(r=>r.value),
+      backgroundColor:'#0f8b8d', borderColor:'#0f8b8d'}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+}
+</script></body></html>
