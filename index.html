@@ -1,32 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Which telecom customers leave, and why?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Why do hotel bookings get cancelled?</title>
 <style>
-:root{--bg:#171523;--card:#232131;--ink:#f1eefb;--a:#b388f4;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
-main{max-width:1040px;margin:auto;padding:32px 20px}
-h1{line-height:1.2;color:var(--a);margin:0}
-.g{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-.k{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:24px 0}
-.k div{background:var(--card);border-radius:12px;padding:16px}.k b{display:block;font-size:2rem;color:var(--a)}
-section{background:var(--card);padding:18px;border-radius:12px;min-width:0}h2{font-size:1rem;color:var(--a)}
-</style></head><body><main><h1>Which telecom customers leave, and why?</h1><p>Churn analysis of the IBM Telco sample dataset (a fictional company).</p>
+:root{--bg:#ffffff;--card:#f4f6fc;--ink:#17224d;--a:#23397a;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,serif}
+main{max-width:860px;margin:auto;padding:0 20px 40px}
+h1{margin:0 calc(50% - 50vw);padding:48px max(20px,calc(50vw - 410px)) 16px;background:var(--a);color:#fff;font-size:2.4rem;line-height:1.2}
+h1+p{margin:0 calc(50% - 50vw);padding:0 max(20px,calc(50vw - 410px)) 32px;background:var(--a);color:#fff}
+.k{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;margin:24px 0;padding:20px 0;border-block:2px solid var(--a)}
+.k b{display:block;font-size:2rem;color:var(--a)}
+.g{display:flex;flex-direction:column;gap:28px}
+section{background:var(--card);padding:20px;border-left:6px solid #e0873c}section canvas{max-height:320px}h2{margin-top:0;font-size:1.15rem}
+body{overflow-x:hidden}
+section{border-left-color:#ff7a66}.k{border-color:#ff7a66}
+</style></head><body><main><h1>Why do hotel bookings get cancelled?</h1><p>Booking data for a city hotel and a resort hotel, arrivals July 2015 to August 2017 (TidyTuesday). Revenue is estimated as daily rate times nights.</p>
 <div class="k" id="k"></div><div class="g" id="g"></div>
-<h2>Recommendations</h2><ul><li>Offer month-to-month customers an incentive to move to a yearly contract.</li><li>Add onboarding check-ins during the first 12 months.</li><li>Investigate price and service quality for fiber optic customers.</li><li>Test a small discount for switching from electronic check to auto-pay.</li></ul></main>
+<h2>Recommendations</h2><ul><li>Ask for a deposit or reconfirmation on bookings made far in advance.</li><li>Review cancellation terms for high-risk segments, especially groups.</li><li>Plan pricing and staffing around the monthly rate pattern.</li></ul></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-const DATA = {"kpis":[{"Customers":7043,"Churn rate %":26.5,"Monthly revenue lost ($)":139131}],
-"contract":[{"label":"Month-to-month","value":42.7},{"label":"One year","value":11.3},{"label":"Two year","value":2.8}],
-"tenure":[{"label":"0-12 months","value":47.4},{"label":"13-24 months","value":28.7},{"label":"25-48 months","value":20.4},{"label":"49+ months","value":9.5}],
-"internet":[{"label":"Fiber optic","value":41.9},{"label":"DSL","value":19},{"label":"No","value":7.4}],
-"payment":[{"label":"Electronic check","value":45.3},{"label":"Mailed check","value":19.1},{"label":"Bank transfer (automatic)","value":16.7},{"label":"Credit card (automatic)","value":15.2}],
-"status":[{"label":"Churned","value":1869},{"label":"Retained","value":5174}],
-"mix":[{"label":"Month-to-month","Retained":2220,"Churned":1655},{"label":"One year","Retained":1307,"Churned":166},{"label":"Two year","Retained":1647,"Churned":48}],
-"lost":[{"label":"Electronic check","value":1071},{"label":"Mailed check","value":308},{"label":"Bank transfer (automatic)","value":258},{"label":"Credit card (automatic)","value":232}]};
+const DATA = {"kpis": [{"Bookings": 119390, "Cancellation rate %": 37.0, "Estimated room revenue (EUR)": 25996260.0}], "lead": [{"label": "181+ days", "value": 57.0}, {"label": "91-180 days", "value": 44.7}, {"label": "31-90 days", "value": 37.7}, {"label": "8-30 days", "value": 27.9}, {"label": "0-7 days", "value": 9.6}], "segment": [{"label": "Groups", "value": 61.1}, {"label": "Online TA", "value": 36.7}, {"label": "Offline TA/TO", "value": 34.3}, {"label": "Aviation", "value": 21.9}, {"label": "Corporate", "value": 18.7}, {"label": "Direct", "value": 15.3}, {"label": "Complementary", "value": 13.1}], "hotel": [{"label": "City Hotel", "value": 41.7}, {"label": "Resort Hotel", "value": 27.8}], "adr": [{"label": 1, "value": 67.0}, {"label": 2, "value": 72.4}, {"label": 3, "value": 77.3}, {"label": 4, "value": 97.9}, {"label": 5, "value": 104.8}, {"label": 6, "value": 114.6}, {"label": 7, "value": 129.3}, {"label": 8, "value": 142.1}, {"label": 9, "value": 107.3}, {"label": 10, "value": 86.8}, {"label": 11, "value": 70.5}, {"label": 12, "value": 78.9}], "status": [{"label": "Cancelled", "value": 44224}, {"label": "Not cancelled", "value": 75166}], "mix": [{"label": "City Hotel", "Not cancelled": 46228, "Cancelled": 33102}, {"label": "Resort Hotel", "Not cancelled": 28938, "Cancelled": 11122}], "share": [{"label": "Online TA", "value": 56477}, {"label": "Offline TA/TO", "value": 24219}, {"label": "Groups", "value": 19811}, {"label": "Direct", "value": 12606}, {"label": "Corporate", "value": 5295}]};
 for (const [n,v] of Object.entries(DATA.kpis[0]))
   k.innerHTML += `<div><b>${v.toLocaleString()}</b>${n}</div>`;
 Chart.defaults.color = getComputedStyle(document.body).color;
-const C = ['#b388f4','#ff4d6b','#3b86d1','#38ce3c','#ffde73','#8e32e9','#6c7293']; Chart.defaults.borderColor = '#3a3650';
-for (const [key,title,type] of [['status','Customers retained and churned','doughnut'],['mix','Customers by contract','stacked'],['contract','Churn % by contract','bar'],['tenure','Churn % by tenure','line'],['internet','Churn % by internet service','hbar'],['payment','Churn % by payment method','hbar'],['lost','Churned customers by payment method','pie']]) {
+const C = ['#23397a','#ff7a66','#ffb4a2','#5b7bd5','#f2b134','#9aa8d1','#c8452f']; Chart.defaults.borderColor = '#dfe3f0';
+for (const [key,title,type] of [['status','Bookings cancelled and not cancelled','doughnut'],['mix','Bookings by hotel','stacked'],['lead','Cancellation % by lead time','line'],['segment','Cancellation % by market segment','hbar'],['hotel','Cancellation % by hotel','bar'],['share','Bookings by market segment (over 1,000)','pie'],['adr','Average daily rate by month, 1 = January','line']]) {
   const s = document.createElement('section');
   s.innerHTML = `<h2>${title}</h2><canvas></canvas>`; g.append(s);
   const round = type==='pie' || type==='doughnut', rows = DATA[key];
