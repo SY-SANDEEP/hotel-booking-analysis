@@ -1,28 +1,42 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Why do hotel bookings get cancelled?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Which telecom customers leave, and why?</title>
 <style>
-:root{--bg:#f5f7fa;--card:#fff;--ink:#172033;--a:#0f8b8d;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#121826;--card:#1c2436;--ink:#e8ecf4;color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1000px;margin:auto;padding:24px}
-h1{border-left:8px solid var(--a);padding-left:14px;line-height:1.2}
-.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-.k{display:flex;flex-wrap:wrap;gap:32px;margin:24px 0}.k b{display:block;font-size:2rem;color:var(--a)}
-section{background:var(--card);padding:16px;border-radius:8px;min-width:0}h2{font-size:1rem}
-</style></head><body><main><h1>Why do hotel bookings get cancelled?</h1><p>Booking data for a city hotel and a resort hotel, arrivals July 2015 to August 2017 (TidyTuesday). Revenue is estimated as daily rate times nights.</p>
+:root{--bg:#171523;--card:#232131;--ink:#f1eefb;--a:#b388f4;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:32px 20px}
+h1{line-height:1.2;color:var(--a);margin:0}
+.g{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.k{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:24px 0}
+.k div{background:var(--card);border-radius:12px;padding:16px}.k b{display:block;font-size:2rem;color:var(--a)}
+section{background:var(--card);padding:18px;border-radius:12px;min-width:0}h2{font-size:1rem;color:var(--a)}
+</style></head><body><main><h1>Which telecom customers leave, and why?</h1><p>Churn analysis of the IBM Telco sample dataset (a fictional company).</p>
 <div class="k" id="k"></div><div class="g" id="g"></div>
-<h2>Recommendations</h2><ul><li>Ask for a deposit or reconfirmation on bookings made far in advance.</li><li>Review cancellation terms for high-risk segments, especially groups.</li><li>Plan pricing and staffing around the monthly rate pattern.</li></ul></main>
+<h2>Recommendations</h2><ul><li>Offer month-to-month customers an incentive to move to a yearly contract.</li><li>Add onboarding check-ins during the first 12 months.</li><li>Investigate price and service quality for fiber optic customers.</li><li>Test a small discount for switching from electronic check to auto-pay.</li></ul></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<script src="data.js"></script><script>
+<script>
+const DATA = {"kpis":[{"Customers":7043,"Churn rate %":26.5,"Monthly revenue lost ($)":139131}],
+"contract":[{"label":"Month-to-month","value":42.7},{"label":"One year","value":11.3},{"label":"Two year","value":2.8}],
+"tenure":[{"label":"0-12 months","value":47.4},{"label":"13-24 months","value":28.7},{"label":"25-48 months","value":20.4},{"label":"49+ months","value":9.5}],
+"internet":[{"label":"Fiber optic","value":41.9},{"label":"DSL","value":19},{"label":"No","value":7.4}],
+"payment":[{"label":"Electronic check","value":45.3},{"label":"Mailed check","value":19.1},{"label":"Bank transfer (automatic)","value":16.7},{"label":"Credit card (automatic)","value":15.2}],
+"status":[{"label":"Churned","value":1869},{"label":"Retained","value":5174}],
+"mix":[{"label":"Month-to-month","Retained":2220,"Churned":1655},{"label":"One year","Retained":1307,"Churned":166},{"label":"Two year","Retained":1647,"Churned":48}],
+"lost":[{"label":"Electronic check","value":1071},{"label":"Mailed check","value":308},{"label":"Bank transfer (automatic)","value":258},{"label":"Credit card (automatic)","value":232}]};
 for (const [n,v] of Object.entries(DATA.kpis[0]))
   k.innerHTML += `<div><b>${v.toLocaleString()}</b>${n}</div>`;
 Chart.defaults.color = getComputedStyle(document.body).color;
-for (const [key,title,type] of [['lead','Cancellation % by lead time','bar'],['segment','Cancellation % by market segment','bar'],['hotel','Cancellation % by hotel','bar'],['adr','Average daily rate by month, 1 = January','line']]) {
+const C = ['#b388f4','#ff4d6b','#3b86d1','#38ce3c','#ffde73','#8e32e9','#6c7293']; Chart.defaults.borderColor = '#3a3650';
+for (const [key,title,type] of [['status','Customers retained and churned','doughnut'],['mix','Customers by contract','stacked'],['contract','Churn % by contract','bar'],['tenure','Churn % by tenure','line'],['internet','Churn % by internet service','hbar'],['payment','Churn % by payment method','hbar'],['lost','Churned customers by payment method','pie']]) {
   const s = document.createElement('section');
   s.innerHTML = `<h2>${title}</h2><canvas></canvas>`; g.append(s);
-  new Chart(s.querySelector('canvas'), {type,
-    data:{labels:DATA[key].map(r=>r.label), datasets:[{data:DATA[key].map(r=>r.value),
-      backgroundColor:'#0f8b8d', borderColor:'#0f8b8d'}]},
-    options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+  const round = type==='pie' || type==='doughnut', rows = DATA[key];
+  const series = Object.keys(rows[0]).filter(n => n!=='label');
+  new Chart(s.querySelector('canvas'), {
+    type: round || type==='line' ? type : 'bar',
+    data:{labels:rows.map(r=>r.label), datasets:series.map((n,i)=>({label:n, data:rows.map(r=>r[n]),
+      backgroundColor: round ? C : C[i], borderColor: round ? 'transparent' : C[i]}))},
+    options:{indexAxis: type==='hbar' ? 'y' : 'x',
+      plugins:{legend:{display: round || type==='stacked'}},
+      scales: round ? {} : {x:{stacked:type==='stacked', beginAtZero:true}, y:{stacked:type==='stacked', beginAtZero:true}}}});
 }
 </script></body></html>
